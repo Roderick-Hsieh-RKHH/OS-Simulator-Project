@@ -1,6 +1,6 @@
 # Operating System Lab V4 — 作業系統互動實驗室
 
-GitHub Pages 網址：尚未發布，請於發布後填入實際網址。
+GitHub Pages 網址：https://roderick-hsieh-rkhh.github.io/OS-Simulator-Project/
 
 本專題使用原生 HTML、CSS、JavaScript，透過互動模擬理解 CPU 排程、程序同步、頁面置換。不需要後端或第三方函式庫。
 
