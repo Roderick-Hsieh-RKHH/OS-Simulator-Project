@@ -1,13 +1,7 @@
 Operating System Lab V4 — 作業系統互動實驗室
 GitHub Pages 網址：https://roderick-hsieh-rkhh.github.io/OS-Simulator-Project/
-
 GitHub Repository 網址：https://github.com/roderick-hsieh-rkhh/OS-Simulator-Project
 
-本專題使用原生 HTML、CSS、JavaScript，透過互動模擬理解 CPU 排程、程序同步、頁面置換。不需要後端或第三方函式庫。
-V4 完整版
-可直接開啟 index.html（多頁版），若本機檔案路徑不便，開啟 OS-Lab-Offline.html（單一自包含 HTML，不需要其他檔案）。單檔版有頂部導航，切換頁面會重新初始化實驗，且瀏覽器隔離可能使主題偏好不持久。
-
-新增 Ch01–Ch10 學習中心（learn/index.html、CHAPTER_GUIDE.md），每章含核心概念、四個細部主題、例題與自我檢測。Task 1–3 各附手算操作教學。新增延伸實驗 extra/index.html：有限緩衝區、Banker 安全性、Paging 位址轉譯。這些都是教學模型，非真實 OS 內核。
 Task 1 CPU Scheduling
 輸入每行 Arrival Time, Burst Time，選擇 FCFS、非搶先 SJF、RR 或 SRTF，設定 Time Quantum，按執行。顯示 Gantt Chart、Completion、Turnaround、Waiting Time 與平均值。創意：逐區段播放、Ready Queue、四種演算法並列比較。相同抵達時間依輸入順序；SJF 同長度依抵達與輸入順序；RR 在時間片結束時先加入已抵達程序，再將未完成程序排至尾端。Waiting = Completion - Arrival - Burst。
 Task 2 Process Synchronization
