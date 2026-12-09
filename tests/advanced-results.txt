@@ -1,0 +1,18 @@
+PASS priority nonpreempt
+PASS priority preempt
+PASS priority idle
+PASS invalid priority
+PASS first fit
+PASS best fit
+PASS worst fit
+PASS TLB EAT
+PASS TLB bounds
+PASS readers writer exclusion
+PASS writer blocks reader
+PASS philosopher deadlock
+PASS ordered prevents circular initial wait
+PASS philosopher release
+PASS LFU victim
+PASS MFU victim
+PASS counting tie FIFO
+17 passed

@@ -1,0 +1,2 @@
+PASS 44 relative links checked
+PASS 10 JavaScript syntax checks

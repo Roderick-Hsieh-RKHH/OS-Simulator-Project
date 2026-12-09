@@ -1,0 +1,10 @@
+PASS buffer empty blocks
+PASS buffer full and FIFO
+PASS safe Banker
+PASS unsafe Banker
+PASS invalid allocation
+PASS address translation
+PASS absent page
+PASS invalid address
+PASS invalid page size
+9/9 passed
