@@ -46,3 +46,16 @@
 ## 限制與發布
 
 同步、排程及記憶體功能為簡化教學模型，並非真實作業系統核心。修改後可用 `python tools/build_offline.py` 重建單檔。GitHub Pages、提交紀錄與 TronClass 實際繳交狀態請參照 `DEPLOY.md` 檢查；此資料夾不代表已經上傳或發布。
+
+
+## GitHub Pages 線上測試更新（2026-12-25）
+
+本段更新前文「線上版本尚未驗收」的狀態：Codex 已在瀏覽器操作已發布的 GitHub Pages，以下為 AI 實際操作紀錄，並非冒稱由本人操作。
+
+- 封面及進入功能控制台正常；Ch01–Ch10 頁面可開啟，SMT、ASID 搜尋分別連到 Ch05、Ch09。
+- CPU 排程：FCFS 測資 A 平均 Waiting 3.33、測資 B 1.33；另以 (0,4)、(1,2)、(2,1) 測試 FCFS、RR（q=1），並測試無效輸入與小步控制。
+- 程序同步：Lost Update counter=1；Mutex counter=2。手動執行 Thread 指令、歷史回看及自動逐步實驗可操作。
+- 頁面置換：測資 A、3 frames 時 FIFO fault=7、LRU fault=6；自訂 1 2 1 3 1、2 frames、LRU 得 fault=3、hit=2；0 frames 顯示輸入錯誤。
+- 題庫：逐題作答 30 題顯示 30/30，並測試章節篩選、重新作答與錯誤回饋。這些是所列案例，不代表所有輸入及控制均已窮舉。
+
+教授要求作者自行測試；作者應依作業要求自行操作並核對結果。
