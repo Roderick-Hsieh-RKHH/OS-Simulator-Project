@@ -1,0 +1,1 @@
+(()=>{try{if(localStorage.getItem('os-cover-reduced')==='true')document.documentElement.classList.add('os-motion-low')}catch{}document.getElementById('boot-motion')?.addEventListener('click',()=>{try{document.documentElement.classList.toggle('os-motion-low',localStorage.getItem('os-cover-reduced')==='true')}catch{}})})();

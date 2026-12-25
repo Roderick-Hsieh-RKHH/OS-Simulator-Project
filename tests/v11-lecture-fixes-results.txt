@@ -1,0 +1,142 @@
+=== advanced-test.js (exit 0) ===
+PASS priority nonpreempt
+PASS priority preempt
+PASS priority idle
+PASS invalid priority
+PASS first fit
+PASS best fit
+PASS worst fit
+PASS TLB EAT
+PASS TLB bounds
+PASS readers writer exclusion
+PASS writer blocks reader
+PASS philosopher deadlock
+PASS ordered prevents circular initial wait
+PASS philosopher release
+PASS LFU victim
+PASS MFU victim
+PASS counting tie FIFO
+17 passed
+
+=== extra-test.js (exit 0) ===
+PASS buffer empty blocks
+PASS buffer full and FIFO
+PASS safe Banker
+PASS unsafe Banker
+PASS invalid allocation
+PASS address translation
+PASS absent page
+PASS invalid address
+PASS invalid page size
+9/9 passed
+
+=== live-test.js (exit 0) ===
+PASS FCFS actual dispatch snapshots
+PASS SJF actual dispatch snapshots
+PASS RR actual dispatch snapshots
+PASS SRTF actual dispatch snapshots
+PASS FIFO actual page snapshots
+PASS LRU actual page snapshots
+PASS Clock actual page snapshots
+PASS OPT actual page snapshots
+Total 8 PASS
+
+=== v10-live-render-test.js (exit 0) ===
+PASS live code render/step for CPU, page replacement, synchronization
+
+=== v10-oracle-test.js (exit 0) ===
+PASS 2400 CPU schedules vs independent time-step oracle
+PASS 2400 replacement sequences vs independent oracle
+
+=== v10-theme-test.js (exit 0) ===
+PASS: theme toggle broadcasts and parent can synchronize without rebroadcast
+
+=== v11-lecture-fixes-test.js (exit 0) ===
+PASS: multipage homepage loads cover styling before body and includes show/hide rules
+PASS: quiz questions state their conditions; Banker case independently gives P1 first
+PASS: chapter text clarifies references and numbering, and explains SMT and ASID limitations
+PASS: directory search finds SMT and ASID and links to their chapter anchors
+PASS: chapter search finds each new topic and filters unrelated content
+PASS: rebuilt offline bundle includes the same updated questions and lesson routes
+
+=== v11-navigation-test.js (exit 0) ===
+PASS: overview → each of 10 distinct chapter frames → directory, all interchapter routes present
+PASS: internal topic click sends explicit route, target scroll request, back/forward and cached frame
+PASS: legacy chapter and topic routes resolve to separate chapter frames
+PASS: simulator ↔ chapter routing and inactive-frame message rejection
+PASS: 151 embedded scripts compile
+
+=== v11-search-test.js (exit 0) ===
+PASS: chapter directory keyword search, chapter number search, no matches, clear, matching topic results
+
+=== v5-test.js (exit 0) ===
+PASS Amdahl 80% 4 cores
+PASS Amdahl invalid
+PASS MLFQ CPU work conservation
+PASS MLFQ idle
+PASS TLB LRU
+PASS Working Set
+PASS Deadlock cycle
+PASS Deadlock no cycle
+PASS Code trace rr
+PASS Code trace race
+PASS Code trace mutex
+PASS Code trace lru
+PASS Code trace mlfq
+PASS Code trace tlb
+PASS Code trace ws
+PASS Code trace dead
+Total 16 PASS
+
+=== v8-ui-test.js (exit 0) ===
+PASS: all three projections transition into details and return with focus
+PASS: reduced-motion navigation and Escape return
+PASS: global search, no results and clear search
+
+=== v9-form-memory-test.js (exit 0) ===
+PASS multi-page form restore, save and stale-result notice
+
+=== v9-offline-state-test.js (exit 0) ===
+PASS: offline page cache preserves frame and input across navigation
+PASS: outgoing page receives pause request and browser back restores previous frame
+PASS: theme synchronizes to cached pages and opening cover pauses current page
+
+=== test.js (exit 0) ===
+PASS CPU 1 FCFS
+PASS CPU 1 SJF
+PASS CPU 1 RR
+PASS CPU 2 FCFS
+PASS CPU 2 SJF
+PASS CPU 2 RR
+PASS Lost Update
+PASS Mutex with contention
+PASS Page 1 FIFO
+PASS Page 1 LRU
+PASS Page 1 Clock
+PASS Page 2 FIFO
+PASS Page 2 LRU
+PASS Page 2 Clock
+PASS Invalid CPU burst
+PASS Invalid frames
+PASS SRTF preemption and response
+PASS OPT minimum example
+PASS Belady FIFO 3 vs 4
+PASS All 20 thread interleavings
+20 tests passed
+
+=== v11-static-test.py (exit 0) ===
+PASS: 20 pages, cover stylesheet and script, local links, intra-page IDs, assets, no visible old version headings
+PASS Ch01: 14 original animation entries, 4 added study units, 3 practice questions
+PASS Ch02: 13 original animation entries, 4 added study units, 3 practice questions
+PASS Ch03: 14 original animation entries, 4 added study units, 3 practice questions
+PASS Ch04: 13 original animation entries, 4 added study units, 3 practice questions
+PASS Ch05: 15 original animation entries, 4 added study units, 3 practice questions
+PASS Ch06: 16 original animation entries, 4 added study units, 3 practice questions
+PASS Ch07: 10 original animation entries, 4 added study units, 3 practice questions
+PASS Ch08: 11 original animation entries, 4 added study units, 3 practice questions
+PASS Ch09: 15 original animation entries, 4 added study units, 3 practice questions
+PASS Ch10: 19 original animation entries, 4 added study units, 4 practice questions
+PASS: 140 animation entries preserved, 31 new practice questions, 40 study units
+
+
+Executed 15 suites; failures: 0

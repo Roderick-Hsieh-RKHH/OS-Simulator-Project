@@ -1,0 +1,9 @@
+PASS FCFS actual dispatch snapshots
+PASS SJF actual dispatch snapshots
+PASS RR actual dispatch snapshots
+PASS SRTF actual dispatch snapshots
+PASS FIFO actual page snapshots
+PASS LRU actual page snapshots
+PASS Clock actual page snapshots
+PASS OPT actual page snapshots
+Total 8 PASS

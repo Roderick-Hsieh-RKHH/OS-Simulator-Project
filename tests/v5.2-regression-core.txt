@@ -1,0 +1,9 @@
+PASS offline homepage renders all three labs
+PASS theme toggle
+PASS CPU navigation, RR, next, Idle, invalid input
+PASS sync Lost Update, Mutex, automatic execution
+PASS memory Belady, OPT, step
+PASS chapters and quiz
+PASS extra labs and fault case
+PASS return and mobile outer layout
+PASS no uncaught JavaScript exceptions

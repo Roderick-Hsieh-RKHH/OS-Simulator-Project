@@ -1,0 +1,1 @@
+PASS 91 relative links; all standalone JavaScript syntax checks

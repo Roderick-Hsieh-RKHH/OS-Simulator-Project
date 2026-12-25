@@ -1,0 +1,3 @@
+PASS 17 original JavaScript files byte-identical
+PASS JavaScript syntax
+PASS 213 relative href/src paths

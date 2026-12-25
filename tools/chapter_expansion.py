@@ -1,0 +1,130 @@
+# Original supplementary teaching examples. They are not transcribed lecture slides.
+# Each entry: learning outcomes, concept explanation, comparison, worked example, practice questions.
+DATA = [
+{
+"goal":"理解 OS 如何接管硬體、管理資源、提供保護，並能分辨 interrupt、exception、system call 與 DMA。",
+"concepts":[("OS 的兩個角色","資源分配器決定誰能使用 CPU、RAM、磁碟與網路；控制程式負責阻止越權與處理例外。核心（kernel）是具高特權的部分，Shell、GUI、服務程式不一定在核心中。","使用者開啟瀏覽器時，OS 建立行程、配置記憶體、安排 CPU、建立網路連線。"),
+("中斷與模式切換","裝置中斷通常非同步；例外由目前指令同步引起；system call 是程式主動要求核心服務。CPU 進入核心入口後保存必要狀態、處理事件，最後依排程恢復執行。","程式 write() 是系統呼叫；網卡收完資料通知 CPU 是中斷；非法存取是例外。"),
+("多工與系統架構","多元程式設計使 I/O 等待不浪費 CPU；時間分享重視回應時間。單核可交錯多工，多核可平行運行；SMP 各核心共同受 OS 管理，AMP 則可依核心分派不同角色。","下載時仍可編輯文件，是 concurrency；兩個核心同時處理獨立任務，才是 parallelism。"),
+("記憶體階層與保護","快取依時間／空間區域性保留近期與附近資料。MMU 與權限保護不同程序位址空間；計時器避免單一程序永久占用 CPU。","某程式反覆讀取同一變數可受益於 cache，但 access control 仍不可省略。")],
+"columns":["機制","誰主動","CPU 成本／使用場合"],
+"rows":[["Polling","CPU 反覆讀取狀態","低延遲或事件密集；可能空轉"],["Interrupt","裝置通知 CPU","事件稀疏時降低無效輪詢"],["DMA","控制器搬移資料，CPU 設定","大量資料區塊；完成可用中斷通知"],["System call","應用程式請求","跨至核心提供受控服務"]],
+"example":"I/O 重疊與 CPU 利用率",
+"steps":["單核心：P1 使用 CPU 2 ms、等待 I/O 6 ms、再用 CPU 2 ms；P2 Ready，需 CPU 6 ms。","沒有多工：P1 在 0–2、8–10 執行，P2 在 10–16 執行，CPU busy 10 ms，利用率 10/16=62.5%。","允許多工：P1 0–2，P2 2–8，P1 8–10，CPU busy 10 ms，利用率 100%（忽略切換成本）。","因此多工減少空閒，不代表 CPU 單條指令速度加快。"],
+"practice":[("User mode 切至 Kernel mode 是否必然換行程？","否。系統呼叫可在同一行程的核心執行上下文完成，再回到原行程。"),("DMA 和 Interrupt 可以一起用嗎？","可以。DMA 搬資料，中斷通知完成，處理的是兩種不同工作。"),("Cache hit 90%，命中 2 ns，miss 額外 80 ns，平均？","2+0.1×80=10 ns。注意題目說額外，因此所有存取都先算 2 ns。")]
+},
+{
+"goal":"辨認 OS 服務、API/ABI/system call、編譯與載入流程，並比較核心架構。",
+"concepts":[("服務與介面","OS 提供行程、檔案、裝置、通訊、權限與錯誤服務。CLI 與 GUI 是互動方式，API 是程式呼叫介面，system call 是跨越保護邊界的核心服務入口。","C 的 printf() 先使用程式庫緩衝，最後可能呼叫 write()；不是每次 printf 都立即進核心。"),
+("系統呼叫的完整路徑","程式準備參數，透過 ABI 規範把服務編號與參數放入暫存器或記憶體，執行受控指令進入核心。核心驗證位址與權限，完成後傳回結果。","read(fd, buf, 128) 需確認 fd 正確且 buf 可寫，不能盲信使用者傳來的指標。"),
+("從原始碼到行程","編譯器把原始碼轉為目標檔；linker 解析跨模組符號並組成可執行檔。loader 建立位址空間、映射程式與共享庫，再跳到入口。動態連結可於載入或執行時解析符號。","main 呼叫外部 foo()；缺少 foo 的定義時連結可能失敗，和執行期 page fault 不同。"),
+("核心模組與政策","機制（mechanism）描述如何做，政策（policy）描述選哪個。模組化讓核心可擴充；微核心把部分服務放在使用者空間，但 IPC 可能引入額外成本。","定時器是搶占機制，RR 的 time quantum 是排程政策參數。")],
+"columns":["架構","典型安排","取捨"],
+"rows":[["Monolithic","多數 OS 服務在核心","直接呼叫快，故障可能影響核心"],["Layered","依層級使用下層服務","容易理解與維護，分層可能不自然"],["Microkernel","只保留基本機制於核心","隔離佳，跨服務 IPC 成本"],["Modular / Hybrid","核心模組或混合設計","兼顧效能與擴充，設計較複雜"]],
+"example":"一次讀檔呼叫如何往返",
+"steps":["應用程式 open 檔案取得 fd，再呼叫 read(fd, buf, 128)。","程式庫 wrapper 依 ABI 設定系統呼叫編號與參數；CPU 受控進入 Kernel mode。","核心檢查 fd、存取權與 buffer，資料若不在 cache 可能發出 I/O，行程可能睡眠。","讀到 n bytes 後回傳 n；回到 User mode。若 n=0 代表在一般檔案讀到 EOF；負值（如 -1）須檢查錯誤。"],
+"practice":[("API 等於 System call 嗎？","不等於；API 可在使用者空間完成，也可封裝一次或多次 system call。"),("Linker 與 Loader 差在哪？","Linker 解決符號／重定位並形成可執行檔；Loader 建立執行映像並啟動程式。"),("微核心一定比單體核心安全嗎？","分離服務通常增加故障隔離，但安全仍取決於介面、權限與實作，並非必然。")]
+},
+{
+"goal":"理解 Process/PCB、五狀態轉移、context switch、fork/exec/wait 與 IPC，能追蹤程序生命週期。",
+"concepts":[("Program 與 Process","Program 是靜態程式；Process 是動態執行個體，含程式碼、資料、heap、stack、暫存器與 PC。兩次啟動同一程式通常形成不同 process。","兩個終端機執行同一個 C 程式，各有自己的變數與位址空間。"),
+("五種行程狀態","New 建立後進 Ready；Dispatcher 選擇後為 Running；等待 I/O 進 Waiting；I/O 完成回 Ready；CPU 被搶占也回 Ready；結束進 Terminated。","I/O 完成通常不是直接變 Running，而是先進 Ready 等排程。"),
+("PCB 與 Context Switch","PCB 記錄 PID、PC、register、state、排程及記憶體等資訊。切換時保存舊執行上下文、載入新上下文；切換本身不是使用者程式完成工作。","計時器中斷後核心決定是否搶占，若未換行程則可能只有 mode switch。"),
+("建立與通訊","fork 建立子行程，父行程取得子 PID，子行程取得 0；exec 替換目前 process image，成功後不返回；wait 回收子行程狀態。IPC 可用 shared memory（需同步）或 message passing。","Shell fork 出子行程，子行程 exec 指令，父行程 wait 等待。")],
+"columns":["概念","資源特徵","注意"],
+"rows":[["Ready","只等 CPU","已可執行"],["Waiting","等 I/O 或事件","即使 CPU 空閒也不能直接執行"],["Zombie","子程序已退出，等待父程序回收","不是仍在執行的行程"],["Orphan","父程序先結束","由系統的回收機制重新收養"]],
+"example":"追蹤 P1 與 P2 的狀態（單核）",
+"steps":["t=0：P1、P2 都 Ready，選 P1；P1 Running，P2 Ready。","t=2：P1 發出 I/O，P1 Waiting；選 P2 Running。","t=5：P1 I/O 完成，P1 Ready；若排程不搶占，P2 仍 Running。","t=7：P2 結束，P1 由 Ready→Running。畫狀態圖時每個事件都寫出原因。"],
+"code":"pid_t pid = fork();\nif (pid < 0) { /* handle error */ }\nelse if (pid == 0) {\n    execlp(\"ls\", \"ls\", (char *)NULL);\n    _exit(1);  // only reached if exec fails\n} else {\n    waitpid(pid, NULL, 0);\n}",
+"practice":[("fork 後父子會有相同 PID 嗎？","不會；父子擁有不同 PID。fork 的回傳值讓兩者辨認自己。"),("Blocked 與 Ready 差在哪？","Blocked 等待事件；Ready 已具執行條件，只等待 CPU。"),("Shared memory 為什麼還需要 Mutex？","因為共享不等於同步；多程序同時修改同一資料可能 race。")]
+},
+{
+"goal":"分清 process/thread、共用與私有資源、多執行緒模型及多核心加速。",
+"concepts":[("Thread 的執行上下文","同一 process 內的 thread 通常共用 code、global data、heap、開啟檔案與位址空間，但各有 PC、register、stack、thread ID。TLS 為每個 thread 提供私有儲存。","global int count 會共同存取；函式區域變數通常位於各 thread stack。若區域變數地址被分享，仍可能跨 thread 存取。"),
+("Thread mapping","Many-to-One 多個 user thread 對一個 kernel thread，不能在多核真正平行；One-to-One 每個 user thread 對一個 kernel thread；Many-to-Many 把多個 user threads 多工到多個 kernel threads。","某個 blocking system call 在 many-to-one 模型可能阻塞整組 user threads。"),
+("工作分割與負載","資料平行把不同資料區塊交給相同運算；任務平行把不同工作交給不同 threads。負載不平衡、同步與記憶體頻寬會降低加速。","矩陣的不同列由不同 thread 計算，是資料平行。"),
+("Thread Pool 與取消","Thread pool 重用工作執行緒，減少建立與銷毀成本；工作佇列需要同步。Deferred cancellation 在指定取消點處理，避免任意終止造成資源遺留。","網路服務用固定數量 worker 從待處理請求佇列取工作。")],
+"columns":["項目","Process 之間","同 Process 的 Thread"],
+"rows":[["位址空間","通常各自獨立","通常共用"],["PC / Register","各自執行上下文","每個 Thread 私有"],["Stack","各程序有自己的 stack","每個 Thread 私有 stack"],["Global / Heap","一般不直接共用","同一位址空間共用"]],
+"example":"Amdahl’s Law：加速比計算",
+"steps":["此為講義 Ch04 PDF 23–31 多核心主題的延伸補充；假設 80% 可平行，20% 必須循序，4 核且忽略額外成本。","S=1/((1-P)+P/N)=1/(0.2+0.8/4)=2.5。","如果原本 100 秒，理想執行時間為 40 秒。","即使無限多核，S 上限為 1/(1-0.8)=5；不是核心越多就無限制線性加速。"],
+"code":"pthread_create(&t, NULL, worker, arg);\n/* main can do independent work here */\npthread_join(t, NULL);\n/* safely use completed worker result here */",
+"practice":[("TLS 與 global 有何不同？","TLS 每個 thread 各有一份；普通 global 通常同 process 的 threads 共享。"),("單核心多 threads 一定是 parallelism？","否；單核心通常是交錯的 concurrency。"),("為何 join 不等於 mutex？","join 等待 thread 結束；mutex 保護 critical section 的互斥。")]
+},
+{
+"goal":"熟練排程 Gantt Chart、CT/TAT/WT/RT 計算、FCFS/SJF/SRTF/RR 與優先權排程。",
+"concepts":[("排程時機與指標","CPU scheduler 從 Ready Queue 選程序，dispatcher 進行切換。非搶占通常到阻塞或結束才選新工作；搶占可在到達或時間片到期重新選擇。","Completion Time 是完成時刻；Turnaround=CT−AT；Waiting=TAT−BT（單一 CPU burst 模型）；Response=首次執行−AT。"),
+("FCFS 和 SJF","FCFS 按到達順序，可能出現 Convoy Effect；SJF 非搶占選目前已到達且 burst 最短者。不能把尚未到達程序放入 ready queue。","如果 P1 很長且先到，後方短工作會在 FCFS 等很久。"),
+("SRTF 和 RR","SRTF 按剩餘 burst 最短者決策，新短工作可搶占；RR 每次至多執行 quantum，未完成者入隊尾。新到達與 quantum 同刻的入隊規則須事先約定。","q 很大時 RR 趨近 FCFS；q 太小則 context switch overhead 上升。"),
+("Priority / MLQ / MLFQ","Priority 選最高優先權，低優先者可能 starvation，可用 aging。MLQ 依類別固定隊列；MLFQ 允許工作在隊列間移動，常用不同時間片與週期性提升。","互動工作通常 CPU burst 短，可快速回應；CPU-bound 長工作可能逐漸降到低層。")],
+"columns":["演算法","是否搶占","選擇依據","常見問題"],
+"rows":[["FCFS","否","最早到達","Convoy effect"],["SJF","否","已到達最短 BT","長作業可能飢餓"],["SRTF","是","最短剩餘時間","頻繁重排"],["RR","是","FIFO ready queue + quantum","q 選擇影響切換成本"]],
+"example":"同一測資比較 FCFS、SJF、SRTF、RR",
+"steps":["P1(AT=0, BT=5)、P2(AT=1, BT=3)、P3(AT=2, BT=1)，不計切換成本。","FCFS：0 P1 5 P2 8 P3 9；WT 為 0,4,6；平均 10/3=3.33。","SJF：0 P1 5 P3 6 P2 9；WT 為 0,5,3；平均 8/3=2.67。","SRTF：0 P1 1 P2 2 P3 3 P2 5 P1 9；WT 為 4,1,0；平均 5/3=1.67。","RR q=2，假設同刻新到達先入隊：0 P1 2 P2 4 P3 5 P1 7 P2 8 P1 9；WT 為 4,4,2；平均 10/3=3.33。"],
+"practice":[("SJF 可以選尚未到達的 burst 最短行程嗎？","不行；只在 Ready Queue 內選。"),("P1 AT=2、BT=5、CT=11，TAT 與 WT？","TAT=9，WT=4（單 CPU burst、不另計 I/O）。"),("何時 SRTF 搶占？","新到達的 Ready 行程剩餘執行時間比目前行程短時可搶占；同值依 tie-break 規則。")]
+},
+{
+"goal":"掌握 Race Condition、Critical Section 三條件、原子指令、Mutex、Semaphore、Monitor。",
+"concepts":[("Race Condition 與 Critical Section","共享變數的讀、改、寫可能交錯。Critical Section 是存取共享資源的區段；正確方案須滿足 mutual exclusion、progress、bounded waiting（依課程定義）。","T0、T1 同時讀 counter=0，再各自寫 1，結果是 1 而非 2。"),
+("原子指令與 busy waiting","TestAndSet 或 CAS 在硬體層提供原子讀改寫；以此製作 spinlock 時，等鎖的 thread 不斷檢查，耗費 CPU。","atomic_flag.test_and_set 若原值 true，代表鎖仍被占；false 才取得鎖。"),
+("Mutex 與 Semaphore","Mutex 通常有持有者，只允許取得者解鎖。Semaphore 是計數型同步工具，wait(P) 消耗許可，signal(V) 增加許可；初值 1 可用於互斥，初值 0 可控制事件順序。","若要保護一個共享 counter，用 mutex；若 B 必須待 A 完成，用 semaphore(0)。"),
+("Monitor 與活性","Monitor 將共享狀態及操作封裝並提供互斥，condition variable 用於條件等待。wait 釋放互斥鎖並睡眠，喚醒後重新檢查條件。死結、飢餓與優先權反轉是活性問題。","pthread_cond_wait 必須在 while 檢查條件的迴圈中使用，避免假喚醒／競爭。")],
+"columns":["工具","等待方式","典型用途"],
+"rows":[["Spinlock / TAS","忙等","極短 critical section"],["Mutex","常見實作可阻塞","一個共享資料結構"],["Counting Semaphore","無許可則等待","N 個資源或事件順序"],["Monitor + condition","等待條件並重新取得鎖","多條件共享狀態"]],
+"example":"初值 0 與初值 1 的差異",
+"steps":["令 mutex=1，P0 wait(mutex) 後變 0；P1 wait(mutex) 被阻塞。","P0 完成 critical section，signal(mutex) 讓等待者可繼續；同時間最多一個進入。","令 done=0，B 先 wait(done) 會等待；A 完成後 signal(done)，B 才可繼續。","所以 1 常用於互斥、0 常用於順序；仍需看 wait / signal 放在哪裡。"],
+"code":"// Mutex: P0 and P1 both execute\npthread_mutex_lock(&m);\ncounter = counter + 1;\npthread_mutex_unlock(&m);\n\n// Ordering: semaphore done initialized to 0\n// A: perform_A(); sem_post(&done);\n// B: sem_wait(&done); perform_B();",
+"practice":[("counter++ 為何可能錯？","它通常是讀、加、寫三個操作，不是不可分割的原子操作。"),("Spinlock 一定優於 Mutex 嗎？","不一定。鎖持有時間長或單核競爭時忙等浪費 CPU。"),("Semaphore=0 保護 Critical Section 嗎？","通常會阻止第一個 wait 直接進入，更常用於先後順序；互斥常用初值 1。")]
+},
+{
+"goal":"用 Semaphore／Mutex 推導 Producer–Consumer、Readers–Writers、Dining Philosophers，找出錯誤 wait 順序。",
+"concepts":[("Bounded Buffer","容量 N，empty=N 表示空槽，full=0 表示資料數，mutex=1 保護 buffer 的插入或取出操作。Producer 先 wait(empty) 再 wait(mutex)；Consumer 先 wait(full) 再 wait(mutex)。","若 buffer 已滿，Producer 應先等待 empty，而不是先鎖住 buffer。"),
+("Readers–Writers","多個 Reader 可同時讀，Writer 必須獨占。Reader-first 可以降低讀者延遲，卻可能使 Writer 飢餓；Writer-first 則可能讓 Reader 等待。公平方案需明確排隊或限制插隊。","讀寫資料庫記錄時，多個讀者可並行，寫入者需避免讀到更新一半的資料。"),
+("Dining Philosophers","每位哲學家需兩支筷子；若人人先取左再等右，可形成 circular wait。解法包含限制同時嘗試者數量、全域資源取得順序或仲裁。","限制最多 N−1 人同時嘗試取得筷子可破除經典環狀情境，但仍需考慮 starvation。"),
+("安全與活性","Safety 表示不發生不應發生的事（例如 buffer overflow、兩個 Writer 同寫）；Liveness 表示應有的進展最終會發生（例如無死結、避免無限等待）。","只看到 buffer 不超過容量，還不能證明所有 Producer 最終都能完成。")],
+"columns":["同步問題","受保護資源","主要風險"],
+"rows":[["Producer–Consumer","有限 buffer","overflow、underflow、死結"],["Readers–Writers","共享讀寫資料","Writer 或 Reader 飢餓"],["Dining Philosophers","兩個相鄰資源","Circular wait、飢餓"]],
+"example":"N=2 的 Buffer 手算",
+"steps":["初始 empty=2, full=0, mutex=1，buffer 空。","Producer A wait(empty)→1，wait(mutex)→0，放 A，signal(mutex)→1，signal(full)→1。","Producer B 同理，empty=0, full=2。下一個 Producer 於 wait(empty) 阻塞，不應占用 mutex。","Consumer wait(full)→1，wait(mutex)→0，取 A，signal(mutex)→1，signal(empty) 釋放給等待的 Producer。","若錯誤地先 wait(mutex) 再 wait(empty)，滿 buffer 時 Producer 持鎖等待；Consumer 無法取資料，可能死結。"],
+"code":"// Producer\nwait(empty); wait(mutex);\ninsert_item();\nsignal(mutex); signal(full);\n\n// Consumer\nwait(full); wait(mutex);\nremove_item();\nsignal(mutex); signal(empty);",
+"practice":[("empty 和 full 分別控制什麼？","empty 是空位的許可，full 是已有資料的許可。mutex 控制獨占操作。"),("Producer 為何不能先 wait(mutex)？","buffer 滿時若持有 mutex 後等待 empty，Consumer 取不出資料，無法釋放 empty。"),("所有 Reader 同時進入都安全嗎？","只有無 Writer 正在修改，且 Reader 本身不修改共享狀態時，才符合典型讀者並行條件。")]
+},
+{
+"goal":"辨認死結四條件，能畫 RAG、手算 Banker 安全序列並分辨避免／偵測。",
+"concepts":[("Deadlock 的四條件","Mutual exclusion：資源獨占；Hold and wait：持有並等待；No preemption：資源不能強制奪回；Circular wait：等待關係成環。死結需要四者同時成立。","T0 先鎖 A 再等 B，T1 先鎖 B 再等 A，即成循環等待。"),
+("Resource Allocation Graph","P→R 是 request edge，R→P 是 assignment edge。每類資源只有一個實例時環代表死結；有多個實例時環只是必要而非充分。","若 R 有第二個實例可配給等待行程並使它完成，就可能打破環。"),
+("Banker’s Algorithm","Available 是剩餘資源，Allocation 是現有分配，Max 是最大宣告，Need=Max−Allocation。Safety algorithm 尋找 Need≤Work 的未完成程序，假設完成並歸還 Allocation。","安全狀態表示至少有一條完整安全序列；不安全狀態不一定已死結，但無法保證避免死結。"),
+("處理策略","預防破壞四條件之一；避免（Banker）只核准保持安全的請求；偵測允許發生後找循環或無法完成集合；回復可終止程序、搶占可回復資源或回滾。","依資源編號一致順序鎖定可破除 circular wait。")],
+"columns":["策略","核心原理","取捨"],
+"rows":[["Prevention","破壞必要條件","可能降低利用率"],["Avoidance","事先宣告最大需求，維持安全","額外資訊和計算"],["Detection","允許後檢查","可能需回復"],["Recovery","終止、回滾或收回資源","可能損失工作"]],
+"example":"Banker 安全序列（兩類資源 A/B）",
+"steps":["Available=(1,1)。P0 Allocation=(1,0), Max=(2,1), Need=(1,1)；P1 Allocation=(0,1), Max=(2,2), Need=(2,1)；P2 Allocation=(1,1), Max=(3,3), Need=(2,2)。","Work=(1,1)，只有 P0 Need≤Work，可完成；Work+=(1,0)→(2,1)。","P1 Need=(2,1) 可完成，Work+=(0,1)→(2,2)。","P2 Need=(2,2) 可完成，Work→(3,3)。一條安全序列是 P0→P1→P2。","若沒有任何未完成程序可滿足 Need≤Work 且仍有未完成，則無安全序列。"],
+"practice":[("有環是否一定死結？","單實例資源圖是；多實例則不一定。"),("Unsafe 等於 deadlock 嗎？","不等於；不安全代表無法保證所有程序以宣告最大需求完成。"),("A→B 的固定鎖順序破壞哪個條件？","Circular wait；所有程序遵守同一全序，不能形成反向循環。")]
+},
+{
+"goal":"熟練 logical/physical address、fragmentation、allocation、paging、TLB 與位址位元欄位。",
+"concepts":[("位址綁定與 MMU","Logical address 由 CPU 產生，Physical address 是 RAM 位置；MMU 依 base/limit、segment table 或 page table 進行轉換與權限檢查。","同一 logical address 在不同 process 可以映射到不同 physical address。"),
+("連續配置與碎片","First Fit 選第一個可用 hole；Best Fit 選最小能容納的；Worst Fit 選最大。External fragmentation 為可用空間分散，Internal fragmentation 是已分配區塊內未使用空間。","分配 4 KiB frame 給 3 KiB 頁尾資料，剩 1 KiB 是 internal fragmentation。"),
+("Paging 位址拆分","Page 是虛擬位址空間固定大小區塊，Frame 是物理記憶體同大小區塊。若 page size=2^d bytes，低 d bits 是 offset；Page Table 由 page number 查 frame number。","同一 offset 原封不動，physical address=frame×page size+offset。Paging 免連續配置造成的外部碎片，但頁尾可能有內部碎片。"),
+("TLB 與多層頁表","TLB 快取 page→frame 翻譯，TLB miss 後查 page table；若映射有效且頁面在 RAM，只是翻譯 miss，不是 page fault。多層頁表可避免為未使用範圍預配置所有下層頁表。","TLB hit 不等於 data cache hit；資料依實體位址及 cache 設計再查找。在此課程採先翻譯再尋資料的簡化模型。"),
+("Segmentation 與 Paging","Segmentation 依邏輯區段（code、stack 等）給 segment number + offset，長度可變；比較 offset 和 segment limit。Paging 則固定大小，管理容易，邏輯結構不一定對應 page 邊界。","Segment base=4000、limit=500，offset=120 合法，physical=4120；offset=500 不合法（limit 為長度）。")],
+"columns":["項目","Internal Fragmentation","External Fragmentation"],
+"rows":[["浪費位置","分配區塊內部","不同區塊之間"],["範例","4 KiB frame 只用 3 KiB","hole 2+3 KiB，無連續 4 KiB"],["常見","固定大小分配、Paging 頁尾","可變長度連續配置、Segmentation"],["處理方式","調整分配粒度","合併相鄰空洞、compaction 或 paging"]],
+"example":"32-bit logical address，page size 4 KiB，位址 0x12345",
+"steps":["4 KiB=4096=2^12 bytes，所以 offset 是 12 bits，page number 是 32−12=20 bits。","0x12345 的 page number=0x12（18），offset=0x345（837）。","假設 page table[18] 指向 frame 7，physical=7×4096+837=29509=0x7345。","單層頁表 2^20 entries，每 PTE 4 bytes，理論完整表大小為 4 MiB（不含其他開銷）。","TLB hit 率 90%，查 TLB 10 ns、每次 RAM 100 ns，無 page fault、序列查詢模型：hit 110 ns；miss 210 ns；EAT=0.9×110+0.1×210=120 ns。"],
+"practice":[("Logical address 16 bits、page size 1 KiB，offset 幾 bits？","10 bits；page number=6 bits。"),("TLB miss 是否必須去硬碟？","否。查頁表後若頁面不 resident 才會進 page fault 處理；是否需要磁碟 I/O 仍視頁面來源而定。"),("8 KiB page 配置給 18 KiB 資料，最後一頁內部碎片？","需 3 pages=24 KiB，未使用 6 KiB（假設從 page 邊界配置且獨占最後一頁）。")]
+},
+{
+"goal":"完整理解 Demand Paging、Page Fault、FIFO/LRU/OPT/Clock、EAT、Thrashing 與 working set。",
+"concepts":[("虛擬記憶體與 demand paging","虛擬位址空間可比物理 RAM 大；需要頁面時才載入 RAM。存取若映射有效但頁未 resident，觸發 page fault；非法位址也可能造成 fault，但通常不能靠載入頁面修復。","程式首次存取合法但未配置的匿名頁，OS 可能給 zero-filled frame，不必從磁碟讀取。"),
+("Page fault 處理流程","先檢查位址是否合法與存取權；找到頁面來源；取得空 frame 或選 victim；dirty victim 可能需寫回；載入或建立頁面，更新 PTE 和 TLB，重啟指令。","TLB miss 且 PTE present 是一般翻譯 miss；PTE 不 resident 時才需缺頁處理。"),
+("置換演算法","FIFO 按載入順序，hit 不改入隊順序；LRU 淘汰最久未使用，hit 也更新最近使用時間；OPT 淘汰未來最晚再次使用者，或永不使用者；Clock 以 reference bit 給第二次機會。","OPT 若多個頁面未來都不使用，選任一都不影響最佳 fault 數（固定參考序列、標準模型）。"),
+("Working Set 與 Thrashing","Working set 是近期視窗內實際用過的不同頁；frame 不足時 fault 頻繁、CPU 等 I/O 造成 thrashing。PFF 依 page fault 頻率調整配置；global replacement 可跨行程取 frame，local 僅取自身 frame。","不是 CPU 使用率低就一定該增加程序；若是 thrashing，增加多工可能更糟。"),
+("Copy-on-Write 與核心配置","fork 初期可讓父子共用只讀頁，第一次寫入才複製。Buddy system 依 2 的次方分割／合併物理區塊；Slab cache 重用固定大小核心物件，減少重複初始化與配置成本。","多個 PCB 通常大小相近，可由物件 cache 分配；COW 降低 fork 後立刻 exec 的複製成本。")],
+"columns":["演算法","淘汰依據","Hit 時是否更新","特性"],
+"rows":[["FIFO","最早載入","否","可能 Belady anomaly"],["LRU","最久未使用","更新最近使用","典型 stack algorithm"],["OPT","未來最晚使用","依未來參考判定","理論最佳，實際難預知"],["Clock","掃描 reference bit","設 reference bit","近似 LRU"]],
+"example":"3 frames，reference string 1 2 3 1 4 1 2 5",
+"steps":["前三次 1,2,3 都 fault，frames=[1,2,3]。第 4 次 1 hit；FIFO 不調順序，LRU 把 1 記為最近使用。","第 5 次 4：FIFO 淘汰 1 → [4,2,3]；LRU 淘汰 2 → [1,4,3]。","第 6 次 1：FIFO fault（淘汰 2）→ [4,1,3]；LRU hit。第 7 次 2：FIFO fault（淘汰 3）→ [4,1,2]；LRU fault（淘汰 3）→ [1,4,2]。","第 8 次 5：兩者均 fault。FIFO faults=7，LRU faults=6；OPT 第 5 次可淘汰 3（未來不用），第 6、7 次 hit，第 8 次 fault，總計 5。","EAT 範例：RAM 存取 100 ns、完整 fault 成本 8 ms=8,000,000 ns、p=0.0001。EAT=(1−p)×100+p×8,000,000≈899.99 ns。"],
+"practice":[("Page fault 和 TLB miss 差在哪？","TLB miss 是翻譯快取沒有；Page fault 表示該存取須由 OS 處理缺頁或其他頁級例外。"),("LRU 為何在 hit 也要更新？","它依最後使用時刻決定淘汰，不是載入時刻。"),("OPT 有兩頁未來均不再用，選哪個？","標準模型兩者皆可；未來 fault 數相同，frame 擺放可能不同。"),("Thrashing 的直接特徵？","Page fault 頻率很高，系統大量時間在換頁而非實際執行。")]
+}
+]

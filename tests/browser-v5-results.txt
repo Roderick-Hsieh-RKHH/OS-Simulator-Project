@@ -1,0 +1,11 @@
+PASS trace rr
+PASS trace race
+PASS trace mutex
+PASS trace lru
+PASS trace mlfq
+PASS trace tlb
+PASS trace ws
+PASS trace dead
+PASS autoplay
+PASS quiz
+PASS research Amdahl

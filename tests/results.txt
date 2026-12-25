@@ -1,0 +1,21 @@
+PASS CPU 1 FCFS
+PASS CPU 1 SJF
+PASS CPU 1 RR
+PASS CPU 2 FCFS
+PASS CPU 2 SJF
+PASS CPU 2 RR
+PASS Lost Update
+PASS Mutex with contention
+PASS Page 1 FIFO
+PASS Page 1 LRU
+PASS Page 1 Clock
+PASS Page 2 FIFO
+PASS Page 2 LRU
+PASS Page 2 Clock
+PASS Invalid CPU burst
+PASS Invalid frames
+PASS SRTF preemption and response
+PASS OPT minimum example
+PASS Belady FIFO 3 vs 4
+PASS All 20 thread interleavings
+20 tests passed

@@ -1,0 +1,6 @@
+PASS CPU custom input, idle, next, previous
+PASS four CPU algorithms
+PASS synchronization manual, blocked and presets
+PASS four page algorithms, custom references, rewind
+PASS autoplay synchronization
+PASS mobile and no page errors

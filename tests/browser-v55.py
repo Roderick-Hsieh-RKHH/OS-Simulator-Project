@@ -1,0 +1,15 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import os
+base=Path(__file__).resolve().parents[1]
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);page=b.new_page(viewport={'width':1440,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content((base/'OS-Lab-Offline.html').read_text());cover=page.locator('#os-boot');frame=page.frame_locator('#viewer');assert cover.is_visible();assert not page.locator('.os-topbar').is_visible();assert page.locator('#viewer').get_attribute('srcdoc') is None;print('PASS cover first; application iframe not initialized',flush=True)
+ page.wait_for_timeout(1200);assert cover.evaluate('(e)=>e.getAnimations({subtree:true}).length')==0;assert cover.is_visible();page.screenshot(path='/mnt/data/OS-Lab-V5.5-Cover.png');print('PASS finite boot, zero active animations, no auto entry',flush=True)
+ for mode,label in [('cpu','CPU'),('sync','THREAD'),('memory','RAM'),('learn','LEARN')]:
+  page.locator(f'[data-boot-mode="{mode}"]').click();assert page.locator('#boot-label').inner_text()==label;assert cover.locator(f'.model-{mode}').is_visible();assert cover.locator('.boot-model:visible').count()==1;print('PASS projection '+mode,flush=True)
+ page.locator('#boot-skip').click();page.wait_for_timeout(200);assert cover.evaluate('(e)=>e.getAnimations({subtree:true}).length')==0;assert cover.is_visible();page.locator('#boot-module').click();frame.locator('#ch10').wait_for();assert cover.is_hidden();print('PASS skip animation and direct chapter entry',flush=True)
+ for mode,selector in [('cpu','#run'),('sync','#lost'),('memory','#belady')]:
+  page.locator('[data-path="index.html"]').click();frame.locator('[data-boot-reopen]').click();page.locator(f'[data-boot-mode="{mode}"]').click();page.locator('#boot-module').click();frame.locator(selector).wait_for();assert cover.is_hidden();print('PASS direct route '+mode,flush=True)
+ page.locator('[data-path="index.html"]').click();frame.locator('[data-boot-reopen]').click();page.locator('#boot-motion').click();page.locator('#boot-replay').click();assert cover.evaluate('(e)=>e.getAnimations({subtree:true}).length')==0;print('PASS manual reduced motion',flush=True)
+ page.set_viewport_size({'width':390,'height':844});assert cover.evaluate('(e)=>e.scrollWidth<=e.clientWidth');assert page.locator('#boot-enter').is_visible();page.screenshot(path='/mnt/data/OS-Lab-V5.5-Mobile.png');page.locator('#boot-enter').click();frame.locator('.lab-grid').wait_for();assert cover.is_hidden();print('PASS mobile layout and enter homepage',flush=True)
+ page.emulate_media(reduced_motion='reduce');frame.locator('[data-boot-reopen]').click();assert cover.evaluate('(e)=>e.getAnimations({subtree:true}).length')==0;page.locator('#boot-enter').focus();page.keyboard.press('Shift+Tab');assert page.evaluate('document.activeElement.id')=='boot-module' or cover.evaluate('(e)=>e.contains(document.activeElement)');assert not errors,errors;print('PASS OS reduced motion, keyboard focus and no JS errors',flush=True);b.close()

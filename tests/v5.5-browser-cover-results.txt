@@ -1,0 +1,13 @@
+PASS cover first; application iframe not initialized
+PASS finite boot, zero active animations, no auto entry
+PASS projection cpu
+PASS projection sync
+PASS projection memory
+PASS projection learn
+PASS skip animation and direct chapter entry
+PASS direct route cpu
+PASS direct route sync
+PASS direct route memory
+PASS manual reduced motion
+PASS mobile layout and enter homepage
+PASS OS reduced motion, keyboard focus and no JS errors

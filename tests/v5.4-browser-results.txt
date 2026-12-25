@@ -1,0 +1,9 @@
+PASS finite boot, zero remaining hologram animations
+PASS module cpu
+PASS module sync
+PASS module memory
+PASS module code
+PASS real module navigation
+PASS manual reduce motion
+PASS OS reduced motion
+PASS mobile overflow and no JS errors

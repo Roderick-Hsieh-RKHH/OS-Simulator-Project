@@ -1,0 +1,8 @@
+PASS CPU micro-step crossing and rewind
+PASS CPU continuous micro playback
+PASS synchronization history back and forward
+PASS memory micro-step crossing
+PASS lesson click, next and autoplay
+PASS all 82 diagrams, 329 stages, 140 panels
+PASS lesson search
+PASS mobile lesson and no page errors

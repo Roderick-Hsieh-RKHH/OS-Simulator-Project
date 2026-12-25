@@ -1,0 +1,22 @@
+PASS single navigation and desktop preview
+PASS route task1
+PASS route task2
+PASS route task3
+PASS route learn
+PASS route extra
+PASS route advanced
+PASS route research
+PASS route quiz
+PASS route code
+PASS trace rr
+PASS trace race
+PASS trace mutex
+PASS trace lru
+PASS trace mlfq
+PASS trace tlb
+PASS trace ws
+PASS trace dead
+PASS autoplay
+PASS quiz
+PASS research Amdahl
+PASS mobile navigation and overflow

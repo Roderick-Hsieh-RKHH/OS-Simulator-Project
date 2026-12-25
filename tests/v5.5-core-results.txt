@@ -1,0 +1,80 @@
+--- tests/test.js ---
+PASS CPU 1 FCFS
+PASS CPU 1 SJF
+PASS CPU 1 RR
+PASS CPU 2 FCFS
+PASS CPU 2 SJF
+PASS CPU 2 RR
+PASS Lost Update
+PASS Mutex with contention
+PASS Page 1 FIFO
+PASS Page 1 LRU
+PASS Page 1 Clock
+PASS Page 2 FIFO
+PASS Page 2 LRU
+PASS Page 2 Clock
+PASS Invalid CPU burst
+PASS Invalid frames
+PASS SRTF preemption and response
+PASS OPT minimum example
+PASS Belady FIFO 3 vs 4
+PASS All 20 thread interleavings
+20 tests passed
+--- tests/extra-test.js ---
+PASS buffer empty blocks
+PASS buffer full and FIFO
+PASS safe Banker
+PASS unsafe Banker
+PASS invalid allocation
+PASS address translation
+PASS absent page
+PASS invalid address
+PASS invalid page size
+9/9 passed
+--- tests/advanced-test.js ---
+PASS priority nonpreempt
+PASS priority preempt
+PASS priority idle
+PASS invalid priority
+PASS first fit
+PASS best fit
+PASS worst fit
+PASS TLB EAT
+PASS TLB bounds
+PASS readers writer exclusion
+PASS writer blocks reader
+PASS philosopher deadlock
+PASS ordered prevents circular initial wait
+PASS philosopher release
+PASS LFU victim
+PASS MFU victim
+PASS counting tie FIFO
+17 passed
+--- tests/v5-test.js ---
+PASS Amdahl 80% 4 cores
+PASS Amdahl invalid
+PASS MLFQ CPU work conservation
+PASS MLFQ idle
+PASS TLB LRU
+PASS Working Set
+PASS Deadlock cycle
+PASS Deadlock no cycle
+PASS Code trace rr
+PASS Code trace race
+PASS Code trace mutex
+PASS Code trace lru
+PASS Code trace mlfq
+PASS Code trace tlb
+PASS Code trace ws
+PASS Code trace dead
+Total 16 PASS
+--- tests/live-test.js ---
+PASS FCFS actual dispatch snapshots
+PASS SJF actual dispatch snapshots
+PASS RR actual dispatch snapshots
+PASS SRTF actual dispatch snapshots
+PASS FIFO actual page snapshots
+PASS LRU actual page snapshots
+PASS Clock actual page snapshots
+PASS OPT actual page snapshots
+Total 8 PASS

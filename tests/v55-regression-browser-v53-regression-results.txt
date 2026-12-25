@@ -1,0 +1,7 @@
+PASS single navigation and desktop preview
+PASS route task1
+PASS route task2
+PASS route task3
+PASS route learn
+PASS route extra
+PASS route advanced

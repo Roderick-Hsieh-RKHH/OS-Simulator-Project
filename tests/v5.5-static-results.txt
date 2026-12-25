@@ -1,0 +1,2 @@
+PASS 215 relative references; 19 JavaScript syntax checks; previous JavaScript changed only hologram.js (defer home animation).
+PASS final cover bootstrap isolation; root and offline content checks.

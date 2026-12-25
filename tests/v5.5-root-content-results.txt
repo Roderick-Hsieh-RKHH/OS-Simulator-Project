@@ -1,0 +1,2 @@
+PASS standalone root content: cover, main entry
+PASS standalone root content: reopen, module selection, no JS errors
